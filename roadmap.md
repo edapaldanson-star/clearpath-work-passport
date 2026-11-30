@@ -5,4 +5,4 @@
 - [x] Show the public contact email in the footer and About page.
 - [ ] Add employer search/filtering and safer dossier displays.
 - [ ] Verify regression tests and desktop, tablet and phone workflows.
-- [ ] Connect official KRA PIN, iTax and M-Pesa account-name checks to the Employer Dashboard — blocked on confirmation of production approval, approved lookup documentation and credentials; shared records and secure employer access are not implemented yet.
+- [ ] Connect official KRA PIN, iTax and M-Pesa account-name checks to the Employer Dashboard — user confirms both providers' production access is approved; blocked on approved lookup documentation and securely supplied credentials; shared records and secure employer access are not implemented yet.
