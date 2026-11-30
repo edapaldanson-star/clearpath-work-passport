@@ -5,6 +5,7 @@ import type { CheckStatus } from "@/lib/compliance";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
 
 const navigation = [
   { to: "/", label: "Home" }, { to: "/onboarding", label: "Candidate Onboarding" },
@@ -33,7 +34,7 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-[2fr_1fr_1fr] lg:px-8">
           <div><Brand /><p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">Talent has no borders. Opportunity should have a clear path.<br />Built for Kenya and the East African corridor.</p></div>
           <div><h2 className="text-sm font-semibold">Explore</h2><div className="mt-3 grid gap-3 text-sm text-muted-foreground"><Link to="/how-it-works">How It Works</Link><Link to="/about">About Us</Link><Link to="/employer">Employer Portal</Link></div></div>
-          <div><h2 className="text-sm font-semibold">Trust & contact</h2><div className="mt-3 grid gap-3 text-sm text-muted-foreground"><Link to="/privacy">Privacy & data</Link><Link to="/about">Contact the project team</Link><span>SDG 8 · 10 · 16</span></div></div>
+          <div><h2 className="text-sm font-semibold">Trust & contact</h2><div className="mt-3 grid gap-3 text-sm text-muted-foreground"><Link to="/privacy">Privacy & data</Link><a href={CONTACT_MAILTO} className="hover:text-foreground">{CONTACT_EMAIL}</a><span>SDG 8 · 10 · 16</span></div></div>
         </div>
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 border-t px-5 py-5 text-xs text-muted-foreground lg:px-8"><span>© 2026 ClearPath Work Passport</span><span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0" />Demonstration platform · no official verification</span></div>
       </footer>
