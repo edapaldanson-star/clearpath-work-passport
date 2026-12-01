@@ -2,12 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Tracker } from "@/components/Tracker";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/cloud-sync";
 import { useStore, DOC_LABELS, WORK_BASIS, stageStatus } from "@/lib/compliance";
 
-export const Route = createFileRoute("/dossier/$id")({
+export const Route = createFileRoute("/_authenticated/dossier/$id")({
   head: () => ({
     meta: [
-      { title: "Compliance Certificate & Audit Dossier — Corridor Clear" },
+      { title: "Compliance Certificate & Audit Dossier — ClearPath Work Passport" },
       { name: "description", content: "Right-to-work and payment compliance certificate with a full audit trail." },
       { property: "og:title", content: "Compliance Certificate & Audit Dossier" },
       { property: "og:description", content: "Verifiable right-to-work and payout compliance record." },
@@ -22,7 +23,9 @@ export const Route = createFileRoute("/dossier/$id")({
 function Dossier() {
   const { id } = Route.useParams();
   const c = useStore().candidates.find((x) => x.id === id);
-  if (!c) return <AppShell><p>Dossier not found. <Link className="underline" to="/employer">Back</Link></p></AppShell>;
+  const { loading } = useAuth();
+  if (!c && loading) return <AppShell><p className="text-muted-foreground">Loading dossier…</p></AppShell>;
+  if (!c) return <AppShell><p>Dossier not found, or you don’t have access to it. <Link className="underline" to="/employer">Back</Link></p></AppShell>;
   const s = stageStatus(c);
   const download = () => {
     const blob = new Blob([JSON.stringify(c, null, 2)], { type: "application/json" });

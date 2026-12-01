@@ -1,11 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, Menu, X, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Menu, X, ShieldCheck, LogIn, LogOut } from "lucide-react";
 import type { CheckStatus } from "@/lib/compliance";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
+import { useAuth } from "@/lib/cloud-sync";
 
 const navigation = [
   { to: "/", label: "Home" }, { to: "/onboarding", label: "Candidate Onboarding" },
@@ -15,6 +16,12 @@ const navigation = [
 
 export function AppShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, signOut, syncError } = useAuth();
+  const navigate = useNavigate();
+  const handleSignOut = async () => { setMenuOpen(false); await signOut(); void navigate({ to: "/auth", replace: true }); };
+  const account = user
+    ? <div className="flex items-center gap-3"><span className="hidden max-w-40 truncate text-xs text-muted-foreground xl:inline" title={user.email ?? ""}>{user.email}</span><Button variant="outline" size="sm" onClick={handleSignOut}><LogOut />Sign out</Button></div>
+    : <Button variant="outline" size="sm" asChild><Link to="/auth"><LogIn />Sign in</Link></Button>;
   return (
     <div className="min-h-screen font-sans">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
@@ -24,10 +31,11 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
           <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
             {navigation.map((item) => <Link key={item.to} to={item.to} activeOptions={{ exact: true }} className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary" activeProps={{ className: "text-primary" }}>{item.label}</Link>)}
           </nav>
-          <Button className="hidden lg:inline-flex" asChild><Link to="/onboarding">Get Started <ArrowUpRight /></Link></Button>
+          <div className="hidden items-center gap-3 lg:flex">{account}{!user && <Button asChild><Link to="/onboarding">Get Started <ArrowUpRight /></Link></Button>}</div>
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
         </div>
-        {menuOpen && <nav id="mobile-nav" aria-label="Mobile navigation" className="grid gap-1 border-t px-5 py-3 lg:hidden">{navigation.map((item) => <Link key={item.to} to={item.to} onClick={() => setMenuOpen(false)} className="rounded-sm px-3 py-3 text-sm hover:bg-muted" activeOptions={{ exact: true }} activeProps={{ className: "bg-secondary text-primary font-semibold" }}>{item.label}</Link>)}</nav>}
+        {menuOpen && <nav id="mobile-nav" aria-label="Mobile navigation" className="grid gap-1 border-t px-5 py-3 lg:hidden">{navigation.map((item) => <Link key={item.to} to={item.to} onClick={() => setMenuOpen(false)} className="rounded-sm px-3 py-3 text-sm hover:bg-muted" activeOptions={{ exact: true }} activeProps={{ className: "bg-secondary text-primary font-semibold" }}>{item.label}</Link>)}<div className="px-3 pt-2">{account}</div></nav>}
+        {syncError && <p role="alert" className="border-t bg-destructive/10 px-5 py-2 text-center text-sm text-destructive">{syncError}</p>}
       </header>
       <main id="main-content" className={wide ? "" : "mx-auto max-w-6xl px-5 py-8 sm:py-10"}>{children}</main>
       <footer className="no-print border-t bg-card">

@@ -118,7 +118,7 @@ export function blankCandidate(): Candidate {
   };
 }
 
-function seed(): Candidate[] {
+export function seed(): Candidate[] {
   const a = blankCandidate();
   a.id = "CND-AMANI01"; a.createdAt = "2026-11-18T09:12:00Z";
   a.identity = { docType: "unhcr", fileName: "refugee_cert.jpg", extracted: { fullName: "Amani Mugisha", docNumber: "KAK-24-118903", dob: "1996-03-14", nationality: "DR Congo", expiry: "2028-06-30" }, authenticity: "passed", authenticityScore: 96, sanctions: "passed", pep: "passed" };
@@ -175,9 +175,13 @@ function load(): State {
   }
   return state;
 }
+// When a persister is registered (signed-in Cloud mode), changes go to it instead of the browser.
+type Persister = { create(c: Candidate): void; save(c: Candidate): void };
+let persister: Persister | null = null;
+export function setPersister(p: Persister | null) { persister = p; }
 function set(next: State) {
   state = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ }
+  if (!persister) { try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ } }
   listeners.forEach((l) => l());
 }
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
@@ -191,6 +195,7 @@ export const actions = {
     const c = blankCandidate();
     const s = load();
     set({ candidates: [c, ...s.candidates], activeId: c.id });
+    persister?.create(c);
     return c.id;
   },
   update(id: string, fn: (c: Candidate) => Candidate, log?: { actor: string; action: string }) {
@@ -201,9 +206,19 @@ export const actions = {
         if (c.id !== id) return c;
         const n = fn(structuredClone(c));
         if (log) n.audit = [...n.audit, { at: now(), ...log }];
+        persister?.save(n);
         return n;
       }),
     });
+  },
+  /** Replace the in-memory list with records loaded from Cloud. */
+  hydrate(candidates: Candidate[], activeId: string | null) { state = { candidates, activeId }; listeners.forEach((l) => l()); },
+  /** Merge one record pushed from Cloud without disturbing the active file. */
+  receive(c: Candidate) {
+    const s = load();
+    const exists = s.candidates.some((x) => x.id === c.id);
+    state = { ...s, candidates: exists ? s.candidates.map((x) => (x.id === c.id ? c : x)) : [c, ...s.candidates] };
+    listeners.forEach((l) => l());
   },
   reset() { set({ candidates: seed(), activeId: null }); },
 };

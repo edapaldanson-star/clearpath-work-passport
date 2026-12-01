@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { actions, useStore, DOC_LABELS, WORK_BASIS, progressPct, stageStatus } from "@/lib/compliance";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/cloud-sync";
 
-export const Route = createFileRoute("/employer")({
+export const Route = createFileRoute("/_authenticated/employer")({
   head: () => ({
     meta: [
-      { title: "Employer Compliance Dashboard — Corridor Clear" },
+      { title: "Employer Compliance Dashboard — ClearPath Work Passport" },
       { name: "description", content: "Review candidate right-to-work dossiers, tax forms and payout verification, then approve onboarding." },
-      { property: "og:title", content: "Employer Compliance Dashboard — Corridor Clear" },
+      { property: "og:title", content: "Employer Compliance Dashboard — ClearPath Work Passport" },
       { property: "og:description", content: "Approve compliant hires across Kenya and East Africa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -22,6 +23,13 @@ export const Route = createFileRoute("/employer")({
 });
 
 function Employer() {
+  const { isEmployer, loading, user } = useAuth();
+  if (loading) return <AppShell><p className="text-muted-foreground">Loading dossiers…</p></AppShell>;
+  if (!isEmployer) return <AppShell><div className="mx-auto max-w-lg rounded-lg border bg-card p-6"><h1 className="font-display text-2xl font-semibold">Employer access required</h1><p className="mt-2 text-sm text-muted-foreground">{user?.email} is signed in as a candidate. Employer review is limited to approved employer accounts.</p><Button className="mt-4" asChild><Link to="/onboarding">Go to my onboarding file</Link></Button></div></AppShell>;
+  return <EmployerQueue reviewer={user?.email ?? "Employer"} />;
+}
+
+function EmployerQueue({ reviewer }: { reviewer: string }) {
   const { candidates } = useStore();
   const list = candidates.filter((c) => c.review.status !== "draft");
   const [sel, setSel] = useState<string | null>(null);
@@ -31,7 +39,7 @@ function Employer() {
 
   function decide(status: "approved" | "rejected") {
     if (!c) return;
-    actions.update(c.id, (x) => { x.review = { status, reviewer: "HR — Nairobi Office", note }; return x; }, { actor: "HR — Nairobi Office", action: `Onboarding ${status}${note ? `: ${note}` : ""}` });
+    actions.update(c.id, (x) => { x.review = { status, reviewer, note }; return x; }, { actor: reviewer, action: `Onboarding ${status}${note ? `: ${note}` : ""}` });
     setNote("");
   }
 
@@ -41,7 +49,6 @@ function Employer() {
         <h1 className="font-display text-3xl font-semibold">Compliance review queue</h1>
         <div className="flex gap-4 font-mono text-sm">
           <span>Awaiting <strong>{counts.submitted}</strong></span><span className="text-success">Approved <strong>{counts.approved}</strong></span><span className="text-destructive">Rejected <strong>{counts.rejected}</strong></span>
-          <button className="text-xs text-muted-foreground underline" onClick={() => actions.reset()}>Reset demo</button>
         </div>
       </div>
       {list.length === 0 ? <p className="text-muted-foreground">No submitted dossiers yet.</p> : (
