@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,10 +29,21 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const dest = safePath(redirect);
 
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active || !data.session) return;
+      const stored = sessionStorage.getItem("cp-after-auth");
+      if (stored) sessionStorage.removeItem("cp-after-auth");
+      void navigate({ to: safePath(stored ?? dest) });
+    });
+    return () => { active = false; };
+  }, [navigate, dest]);
+
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMsg(null);
     if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(dest)}` } });
       setMsg(error ? error.message : "Check your email to confirm your account, then sign in.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });

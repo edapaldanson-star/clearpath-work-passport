@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/cloud-sync";
 
 const navigation = [
   { to: "/", label: "Home" }, { to: "/onboarding", label: "Candidate Onboarding" },
-  { to: "/employer", label: "Employer Dashboard" }, { to: "/how-it-works", label: "How It Works" },
+  { to: "/employer", label: "Employer Portal" }, { to: "/how-it-works", label: "How It Works" },
   { to: "/about", label: "About Us" },
 ] as const;
 

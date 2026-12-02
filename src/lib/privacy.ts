@@ -30,9 +30,9 @@ export function safeDossier(candidate: Candidate): Candidate {
   return copy;
 }
 
-export function filterCandidates(candidates: Candidate[], query: string, status: ReviewStatus | "all", docType: string) {
+export function filterCandidates(candidates: Candidate[], query: string, status: ReviewStatus | "all", docType: string, includeDrafts = false) {
   const q = query.trim().toLowerCase();
-  return candidates.filter((c) => c.review.status !== "draft"
+  return candidates.filter((c) => (includeDrafts || c.review.status !== "draft")
     && (status === "all" || c.review.status === status)
     && (docType === "all" || c.identity.docType === docType)
     && (!q || `${c.identity.extracted?.fullName ?? ""} ${c.id}`.toLowerCase().includes(q)));
